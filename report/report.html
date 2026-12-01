@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Practice 13</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Practice #13 — Team workflow: Git, issue tracking and
+code review</h1>
+<p class="subtitle">AI-Driven Software Engineering · Group work: Bisakal
+Tomiris (24B031713) and Bakhytzhan Merey (24B030999) · 1 December
+2026</p>
+</header>
+<h1 id="summary">Summary</h1>
+<p>The Smart Campus Room Availability Checker (React + TypeScript, from
+the earlier practices) was put into a new repository and one small
+change went through the team cycle: issue → branch → commits → pull
+request → review → tests. The change improves the message for a request
+longer than 120 minutes and adds regression tests for 0, 120 and 121
+minutes. Booking decisions and booking data are unchanged.</p>
+<p><strong>Status when this report was built (1 December 2026, 17:00):
+NO MERGE.</strong> Pull request #3 is open and its tests pass, but there
+is no human approval on it yet. Section 9 says what is done and what is
+pending. Nothing below is invented.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<tbody>
+<tr>
+<td>Public repository</td>
+<td><a href="https://github.com/Bisakal-Tomiris/smart-campus-v2"
+class="uri">https://github.com/Bisakal-Tomiris/smart-campus-v2</a></td>
+</tr>
+<tr>
+<td>Baseline commit</td>
+<td><code>139c4a4</code> on <code>main</code> (README added on top of
+the import commit <code>222c865</code>)</td>
+</tr>
+<tr>
+<td>Feature branch</td>
+<td><code>fix/duration-feedback</code>, commits <code>0519483</code> and
+<code>67c936b</code></td>
+</tr>
+<tr>
+<td>Issues</td>
+<td>#1 feedback for duration &gt; 120, #2 regression test for 121
+minutes</td>
+</tr>
+<tr>
+<td>Pull request</td>
+<td>#3, <a
+href="https://github.com/Bisakal-Tomiris/smart-campus-v2/pull/3"
+class="uri">https://github.com/Bisakal-Tomiris/smart-campus-v2/pull/3</a></td>
+</tr>
+<tr>
+<td>Final (merge) commit</td>
+<td>none: the pull request is not merged</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>branch <code>evidence</code> (screenshots, test logs), branch
+<code>report</code> (this report)</td>
+</tr>
+<tr>
+<td>Team (pair)</td>
+<td>Bisakal Tomiris, GitHub <code>Bisakal-Tomiris</code>: repository
+owner, owner of both issues, reviewer of pull request #3. Bakhytzhan
+Merey, GitHub <code>merelymerey</code>: collaborator, author of the
+issues text and of pull request #3.</td>
+</tr>
+<tr>
+<td>AI tool</td>
+<td>Claude Code CLI 2.1.333 (Anthropic), model
+<code>claude-fable-5-2</code></td>
+</tr>
+<tr>
+<td>Other tools</td>
+<td>Git, GitHub (issues, pull request), GitHub CLI, Node 25.6.1, Vitest
+2.1.9, TypeScript, ESLint 9, Playwright</td>
+</tr>
+</tbody>
+</table>
+<p><strong>How the work was done, stated plainly.</strong> This is pair
+work. The change, the tests, the issue and pull request texts and this
+report were prepared by the AI agent (Claude Code) operated by
+Bakhytzhan Merey, and they were published from his account
+<code>merelymerey</code> after Bisakal Tomiris added him as a
+collaborator. The repository belongs to Bisakal Tomiris. Her own part,
+the human review and the merge decision for pull request #3, was not
+done when this report was built, and it is not shown here as done.</p>
+<h1 id="task-1-repository-and-baseline">1. Task 1 — Repository and
+baseline</h1>
+<ul>
+<li>The final code-based Smart Campus project was imported into the new
+public repository <code>Bisakal-Tomiris/smart-campus-v2</code> (commit
+<code>222c865</code>, “Import current project from Bolt”).</li>
+<li><code>README.md</code> was added with setup (<code>npm ci</code>,
+<code>npm run dev</code>) and test instructions (<code>npm test</code>,
+<code>npm run typecheck</code>, <code>npm run lint</code>), the
+acceptance criteria and the workflow rules.</li>
+<li><code>.gitignore</code> excludes <code>node_modules</code>,
+<code>dist</code>, logs, editor folders and <code>.env</code>. Checked:
+the repository has no <code>.env</code>, key or token; the app needs
+none; all rooms and bookings are fictional fixtures in
+<code>src/lib/sampleData.ts</code>.</li>
+<li>Baseline commit: <strong><code>139c4a4</code></strong> on
+<code>main</code>.</li>
+</ul>
+<p>Weakness: the baseline commit and the two branch commits carry the
+author name <code>tmp</code>, because they were pushed from a working
+copy with a placeholder Git identity.</p>
+<figure>
+<img src="shots/gh-branches.png" style="width:75.0%"
+alt="Branches of the repository: main, fix/duration-feedback, evidence." />
+<figcaption aria-hidden="true">Branches of the repository:
+<code>main</code>, <code>fix/duration-feedback</code>,
+<code>evidence</code>.</figcaption>
+</figure>
+<h1 id="task-2-issues">2. Task 2 — Issues</h1>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Title</th>
+<th>Owner</th>
+<th>Labels</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#1</td>
+<td>Improve feedback for an invalid duration above 120 minutes</td>
+<td><code>Bisakal-Tomiris</code></td>
+<td><code>enhancement</code>, <code>validation-message</code>,
+<code>status: in progress</code></td>
+<td>open, linked to pull request #3</td>
+</tr>
+<tr>
+<td>#2</td>
+<td>Add a regression test for a 121-minute request</td>
+<td><code>Bisakal-Tomiris</code></td>
+<td><code>tests</code>, <code>status: in progress</code></td>
+<td>open, linked to pull request #3</td>
+</tr>
+</tbody>
+</table>
+<p>Both issues state the problem, current behaviour, expected behaviour
+and acceptance criteria as a checklist. Issue #1 also has reproduction
+steps and an “out of scope” list (the limit itself, the 15-minute step
+of the time pickers, other messages). Issue #2 says “Depends on #1”;
+Issue #1 points to #2. The status is shown with labels on the issue
+list.</p>
+<figure>
+<img src="shots/gh-issues-list.png" style="width:75.0%"
+alt="Issue list with owners and labels." />
+<figcaption aria-hidden="true">Issue list with owners and
+labels.</figcaption>
+</figure>
+<figure>
+<img src="shots/gh-issue-1.png" style="width:62.0%"
+alt="Issue #1: current and expected behaviour, reproduction steps, acceptance criteria." />
+<figcaption aria-hidden="true">Issue #1: current and expected behaviour,
+reproduction steps, acceptance criteria.</figcaption>
+</figure>
+<h1 id="task-3-branch-and-implementation">3. Task 3 — Branch and
+implementation</h1>
+<p>Branch <code>fix/duration-feedback</code> from <code>main</code>.
+Nothing was pushed to <code>main</code> for this change.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/booking.ts</code></td>
+<td>new <code>formatTooLongMessage(duration)</code>;
+<code>canBook</code> uses it</td>
+</tr>
+<tr>
+<td><code>src/lib/checkAvailability.ts</code></td>
+<td>uses the same formatter instead of its own copy of the sentence</td>
+</tr>
+<tr>
+<td><code>src/booking.test.ts</code></td>
+<td><code>AC2-T02</code> asserts the new text; new block with 9
+regression tests</td>
+</tr>
+<tr>
+<td><code>src/explainAvailability.test.ts</code></td>
+<td>the <code>tooLong</code> reason-code case uses the real formatter
+output</td>
+</tr>
+</tbody>
+</table>
+<p>Message before: “Bookings cannot be longer than 120 minutes. The
+selected interval is 121 minutes.”</p>
+<p>Message after: “Booking is too long: 121 minutes requested, which is
+1 minute longer than the 120-minute limit. Choose an earlier end time so
+the booking is 120 minutes or less.”</p>
+<p>Not changed: <code>evaluateInterval</code> (every decision), the
+120-minute limit, the fixture data, the UI components, the dependencies.
+Diff size: 4 files, +100 −12.</p>
+<p>Commits: <code>0519483</code> (message change, Issue #1) and
+<code>67c936b</code> (regression tests, Issue #2).
+<strong>Weakness:</strong> their messages are <code>p1</code> and
+<code>p2</code>. They do not describe the change and do not reference
+the issues, so the task “meaningful commit referencing the issue” is not
+met at commit level. The link to the issues exists only through the pull
+request (“Closes #1”, “Closes #2”). Proposed fix: squash-merge with the
+pull request title.</p>
+<h1 id="task-4-tests">4. Task 4 — Tests</h1>
+<p>Command: <code>npm test</code> (Vitest 2.1.9). Also
+<code>npm run typecheck</code> and <code>npm run lint</code>. Outputs
+are saved on the <code>evidence</code> branch.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Run</th>
+<th>Expected</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Baseline on <code>main</code></td>
+<td>all pass</td>
+<td>47 / 47 pass</td>
+</tr>
+<tr>
+<td>New message, old tests</td>
+<td><code>AC2-T02</code> fails, because it pinned the old sentence</td>
+<td>1 failed, 46 passed</td>
+</tr>
+<tr>
+<td>Feature branch</td>
+<td>all pass</td>
+<td>56 / 56 pass</td>
+</tr>
+<tr>
+<td>typecheck, lint</td>
+<td>no errors</td>
+<td>no errors</td>
+</tr>
+</tbody>
+</table>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Case</th>
+<th>Input (Room 101, current time 08:00)</th>
+<th>Expected</th>
+<th>Observed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 minutes (REG-01)</td>
+<td>10:00–10:00</td>
+<td>unavailable, invalid-interval reason, not “too long”</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>120 minutes (REG-02)</td>
+<td>10:00–12:00</td>
+<td>available, no reasons</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>121 minutes (REG-03)</td>
+<td>10:00–12:01</td>
+<td>unavailable, one reason, full new text</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>135 minutes (REG-04)</td>
+<td>10:00–12:15</td>
+<td>“15 minutes longer than”, plural</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Same text in both entry points (REG-05)</td>
+<td>121 minutes</td>
+<td><code>canBook</code> = <code>checkAvailability</code></td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Overlap + too long (REG-06)</td>
+<td>11:30–13:31</td>
+<td>two reasons, duration first</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Adjacent (REG-07)</td>
+<td>11:00–13:00, booking starts 13:00</td>
+<td>available</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Blocked room (REG-08)</td>
+<td>Room 104, 10:00–11:00</td>
+<td>unavailable, blocked reason</td>
+<td>as expected</td>
+</tr>
+<tr>
+<td>Bookings unchanged (REG-09)</td>
+<td>after a 121-minute check</td>
+<td>6 fixtures, identical</td>
+<td>as expected</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mutation check</strong> (are the tests able to fail?): five
+temporary changes to the code, each reverted after the run. All five
+were detected.</p>
+<table>
+<thead>
+<tr>
+<th>Mutant</th>
+<th>Change</th>
+<th>Failing tests</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M1</td>
+<td>limit 120 → 121</td>
+<td>5</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><code>duration &gt;</code> → <code>duration &gt;=</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>singular/plural condition broken</td>
+<td>2</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>“Choose an earlier end time…” removed</td>
+<td>2</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>excess computed wrongly</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Browser check.</strong> Room 102, 12:00–14:15, current time
+08:00. The time pickers move in 15-minute steps, so 135 minutes is the
+nearest over-limit value the page can produce; 121 minutes is covered by
+the unit tests only.</p>
+<figure>
+<img src="shots/before-135min.png" style="width:48.0%"
+alt="Before (main): the old message." />
+<figcaption aria-hidden="true">Before (<code>main</code>): the old
+message.</figcaption>
+</figure>
+<figure>
+<img src="shots/after-135min.png" style="width:48.0%"
+alt="After (fix/duration-feedback): the new message." />
+<figcaption aria-hidden="true">After
+(<code>fix/duration-feedback</code>): the new message.</figcaption>
+</figure>
+<h1 id="task-5-pull-request">5. Task 5 — Pull request</h1>
+<p>Pull request #3, <code>fix/duration-feedback</code> →
+<code>main</code>, opened by <code>merelymerey</code>. The description
+has the problem, the changed files, before/after screenshots, the test
+table, the risks, the commit weakness, and “Closes #1”, “Closes #2”.
+Review is requested from <code>Bisakal-Tomiris</code>. The author does
+not approve it.</p>
+<figure>
+<img src="shots/gh-pr-conversation-top.png" style="width:68.0%"
+alt="Pull request #3: description, linked issues and requested reviewer." />
+<figcaption aria-hidden="true">Pull request #3: description, linked
+issues and requested reviewer.</figcaption>
+</figure>
+<h1 id="task-6-human-code-review">6. Task 6 — Human code review</h1>
+<p><strong>Not completed.</strong> What is on the pull request:</p>
+<ul>
+<li>A “Comment” review by the author, <code>merelymerey</code>, with a
+summary against the checklist (behaviour, security, readability,
+regression coverage) and three inline open points. GitHub does not allow
+an author to approve their own pull request, and an author’s notes are
+not an independent review.</li>
+<li>No review by <code>Bisakal-Tomiris</code> yet, so there are no
+reviewer comments, answers or decision from a second person.</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 3%" />
+<col style="width: 18%" />
+<col style="width: 77%" />
+</colgroup>
+<thead>
+<tr>
+<th>#</th>
+<th>File and line</th>
+<th>Open point raised on the pull request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>src/booking.ts:113</code></td>
+<td><code>formatTooLongMessage</code> is exported but only correct for
+<code>duration &gt; 120</code>; with 120 it says “0 minutes longer”.
+State the precondition or throw?</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>src/explainAvailability.test.ts:108</code></td>
+<td><code>deriveReasonCode</code> recognises the reason by the words
+“longer than”; rewording would silently change the explanation.
+Follow-up issue?</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>src/booking.test.ts:346</code></td>
+<td>the full sentence is written out in two tests; keep both or reduce
+one to <code>toContain</code>?</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>src/App.tsx:206</code> (outside the diff)</td>
+<td>the hint under the time pickers still says “Bookings cannot exceed
+120 minutes.”</td>
+</tr>
+</tbody>
+</table>
+<p>To complete this task the reviewer reads the diff against Issues #1
+and #2, answers or adds at least two comments, and records approve,
+request changes or reject with a reason.</p>
+<h1 id="task-7-simulated-ai-agent-review">7. Task 7 — Simulated AI-agent
+review</h1>
+<p>One AI assistant (Claude Code, <code>claude-fable-5-2</code>)
+reviewed the diff <code>139c4a4..67c936b</code> in three roles,
+read-only. Limitation: the same assistant wrote the change, so this is
+not an independent reviewer; every finding was therefore checked against
+the code or with a reproducible run before it was classified.</p>
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 15%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Role</th>
+<th>Severity</th>
+<th>File / line</th>
+<th>Finding</th>
+<th>Verification</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S1</td>
+<td>security</td>
+<td>info</td>
+<td><code>src/booking.ts:112–119</code>,
+<code>ResultBanner.tsx:88</code></td>
+<td>message is built from two numbers and rendered as React text</td>
+<td>read the code; no <code>dangerouslySetInnerHTML</code> in
+<code>src</code></td>
+<td>confirmed</td>
+</tr>
+<tr>
+<td>S2</td>
+<td>security</td>
+<td>info</td>
+<td>diff</td>
+<td>no secret, URL, dependency or permission change</td>
+<td><code>git diff</code> of <code>package*.json</code> is empty; search
+of the diff for key/token/secret/http: none</td>
+<td>confirmed</td>
+</tr>
+<tr>
+<td>S3</td>
+<td>security</td>
+<td>low</td>
+<td><code>src/booking.ts:66</code> (outside the diff)</td>
+<td>a non-number start is not rejected</td>
+<td>probe: <code>start: NaN</code> returns “available”</td>
+<td>confirmed, existing behaviour, not reachable from the page (pickers
+give numbers); follow-up</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>performance</td>
+<td>info</td>
+<td><code>src/booking.ts:112</code></td>
+<td>formatter runs once per check, only in the too-long branch</td>
+<td>read the code</td>
+<td>confirmed</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>performance</td>
+<td>info</td>
+<td>build</td>
+<td>bundle grows slightly</td>
+<td><code>vite build</code>: 171.97 kB → 172.11 kB (+0.14 kB)</td>
+<td>confirmed</td>
+</tr>
+<tr>
+<td>T1</td>
+<td>tests</td>
+<td>low</td>
+<td><code>src/booking.ts:113</code></td>
+<td>no test for the formatter at or below the limit</td>
+<td>probe: 120 → “0 minutes longer”, 60 → “-60 minutes longer”</td>
+<td>confirmed (open point 1)</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>tests</td>
+<td>info</td>
+<td><code>booking.test.ts</code> REG-05</td>
+<td>both entry points now share one function, so the test cannot fail by
+drift of two strings</td>
+<td>read the code; it still fails if one side stops using the
+formatter</td>
+<td>confirmed, kept</td>
+</tr>
+<tr>
+<td>T3</td>
+<td>tests</td>
+<td>info</td>
+<td>regression block</td>
+<td>tests can detect a wrong limit, boundary, plural, missing next step,
+wrong excess</td>
+<td>5 of 5 mutants detected</td>
+<td>confirmed</td>
+</tr>
+<tr>
+<td>T4</td>
+<td>tests</td>
+<td>low</td>
+<td>page</td>
+<td>the 121-minute message is not exercised through the page</td>
+<td>pickers step by 15 minutes; browser check used 135</td>
+<td>unverified in the browser, verified in unit tests</td>
+</tr>
+</tbody>
+</table>
+<p>No finding blocks the merge. T1 and S3 are candidates for follow-up
+issues. No finding was classified “unsupported” in this run. No AI claim
+was accepted without the check in the “Verification” column.</p>
+<h1
+id="task-8-background-agent-task-and-safeguards-design-not-executed">8.
+Task 8 — Background-agent task and safeguards (design, not
+executed)</h1>
+<p>A hypothetical task for an asynchronous coding agent, for Issue
+#2.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td>add regression tests for 0, 120 and 121 minutes to
+<code>src/booking.test.ts</code> so that Issue #2’s checklist is
+met</td>
+</tr>
+<tr>
+<td>Allowed files</td>
+<td>edit: <code>src/booking.test.ts</code> only. Read: everything in the
+repository</td>
+</tr>
+<tr>
+<td>Forbidden files</td>
+<td><code>src/booking.ts</code>, <code>src/lib/**</code> (rules and
+fixtures), <code>package.json</code>, <code>package-lock.json</code>,
+workflow and configuration files</td>
+</tr>
+<tr>
+<td>Allowed commands</td>
+<td><code>npm ci</code>, <code>npm test</code>,
+<code>npm run typecheck</code>, <code>npm run lint</code>,
+<code>git status</code>, <code>git diff</code>,
+<code>git checkout -b</code>, <code>git add</code>,
+<code>git commit</code>, <code>git push</code> to its own branch</td>
+</tr>
+<tr>
+<td>Forbidden actions</td>
+<td>secrets or <code>.env</code> access, network access other than the
+package registry and the repository, production access, deployment,
+publishing, force-push, push or merge to <code>main</code>, changing
+branch protection, adding dependencies</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td>Node 20+, isolated cloud sandbox with a fresh clone, no credentials
+except a token limited to this repository (contents and pull requests,
+no admin); time limit 15 minutes; fictional fixture data only</td>
+</tr>
+<tr>
+<td>Must return</td>
+<td>branch <code>test/duration-121-regression</code>, the diff, full
+output of test, typecheck and lint, and a pull request with “Closes #2”
+that lists what was not done</td>
+</tr>
+<tr>
+<td>Stop conditions</td>
+<td>a test needs a change to a forbidden file; a baseline test fails
+before the change; the time limit is reached. The agent stops and
+reports instead of widening its scope</td>
+</tr>
+<tr>
+<td>Human approval</td>
+<td>a teammate reads the diff, reruns <code>npm test</code>, runs one
+mutation (for example limit 120 → 121) to see a test fail, then
+approves; only a human merges</td>
+</tr>
+<tr>
+<td>Rollback</td>
+<td>before merge: close the pull request and delete the branch. After
+merge: revert the merge commit through a new pull request. Misbehaving
+agent: stop the run, delete the sandbox, revoke the token</td>
+</tr>
+</tbody>
+</table>
+<h1 id="task-9-merge-gate">9. Task 9 — Merge gate</h1>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Gate</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Issue is clear and linked to the pull request</td>
+<td>yes (#1, #2 → #3)</td>
+</tr>
+<tr>
+<td>Diff is focused; no secrets or unrelated changes</td>
+<td>yes (4 files, +100 −12)</td>
+</tr>
+<tr>
+<td>Required tests pass and evidence is visible</td>
+<td>yes locally (56 / 56, typecheck, lint); there is no CI check in this
+repository</td>
+</tr>
+<tr>
+<td>Reviewer questions are answered</td>
+<td>no: three open points wait for the reviewer</td>
+</tr>
+<tr>
+<td>Human reviewer approves before merge</td>
+<td><strong>no</strong></td>
+</tr>
+<tr>
+<td>Decision</td>
+<td><strong>NO MERGE</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Blockers and next steps:</p>
+<ol type="1">
+<li>Bisakal Tomiris reviews pull request #3 and records a decision.</li>
+<li>The open points are answered; the branch is updated if she asks for
+it.</li>
+<li>Squash-merge, so <code>main</code> gets one commit with a real
+message; Issues #1 and #2 close.</li>
+<li><code>main</code> has no branch protection. Add “pull request + 1
+approval” in Settings → Branches, so the gate is enforced by GitHub and
+not only by agreement.</li>
+</ol>
+<h1 id="evidence-matrix">10. Evidence matrix</h1>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+</colgroup>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Branch</th>
+<th>Commits</th>
+<th>Pull request</th>
+<th>Reviewer</th>
+<th>Test result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#1 feedback for duration &gt; 120</td>
+<td><code>fix/duration-feedback</code></td>
+<td><code>0519483</code></td>
+<td>#3</td>
+<td><code>Bisakal-Tomiris</code> (requested, not given)</td>
+<td>before 47 / 47, after 56 / 56</td>
+</tr>
+<tr>
+<td>#2 regression test for 121 minutes</td>
+<td><code>fix/duration-feedback</code></td>
+<td><code>67c936b</code></td>
+<td>#3</td>
+<td><code>Bisakal-Tomiris</code> (requested, not given)</td>
+<td>9 new tests pass; 5 of 5 mutants detected</td>
+</tr>
+</tbody>
+</table>
+<p>Merge status: not merged.</p>
+<figure>
+<img src="shots/gh-pr-commits.png" style="width:70.0%"
+alt="Pull request #3: the two commits." />
+<figcaption aria-hidden="true">Pull request #3: the two
+commits.</figcaption>
+</figure>
+<h1 id="reflection-what-collaboration-prevented-or-improved">11.
+Reflection — what collaboration prevented or improved</h1>
+<p><em>Draft by the team; to be revised by Bisakal Tomiris in her own
+words before sending.</em></p>
+<ul>
+<li><strong>Writing the issue first kept the change small.</strong> “No
+booking decision changes” was an acceptance criterion before any code
+existed, and the tests check exactly that.</li>
+<li><strong>The pull request made weak spots visible.</strong> The
+commit names <code>p1</code>/<code>p2</code>, the placeholder author and
+the missing branch protection would have gone unnoticed in a direct push
+to <code>main</code>.</li>
+<li><strong>Review cannot be done by the author.</strong> GitHub refused
+the author’s approval, which is the point of the gate: this report ends
+with NO MERGE because the second person has not decided yet.</li>
+<li><strong>AI review needs checking.</strong> The real problems (a
+non-number start time is accepted; the formatter is wrong at or below
+the limit) were shown only by running a probe, not by reading the diff,
+and one item (T4) stays unverified in the browser.</li>
+</ul>
+</body>
+</html>

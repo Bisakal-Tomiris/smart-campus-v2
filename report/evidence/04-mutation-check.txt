@@ -1,0 +1,48 @@
+MUTANT M1-limit-121
+  change: MAX_BOOKING_LENGTH = 120 -> MAX_BOOKING_LENGTH = 121 (src/lib/types.ts)
+  result:      Tests  5 failed | 51 passed (56)
+   × AC2: duration limit > AC2-T02: 121 minutes is rejected
+   × AC6: validation edge cases and output clarity > AC6f: duration message includes both the limit and the actual duration
+   × Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+   × Regression #2: duration boundaries and over-limit feedback > REG-04: the excess is pluralised for more than one minute over (135 minutes)
+   × Regression #2: duration boundaries and over-limit feedback > REG-06: a 121-minute request that also overlaps reports both reasons, duration first
+ FAIL  src/booking.test.ts > AC2: duration limit > AC2-T02: 121 minutes is rejected
+ FAIL  src/booking.test.ts > AC6: validation edge cases and output clarity > AC6f: duration message includes both the limit and the actual duration
+ FAIL  src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+
+MUTANT M2-boundary-inclusive
+  change: duration > MAX_BOOKING_LENGTH -> duration >= MAX_BOOKING_LENGTH (src/booking.ts)
+  result:      Tests  3 failed | 53 passed (56)
+   × AC2: duration limit > AC2-T01: exactly 120 minutes is allowed
+   × Regression #2: duration boundaries and over-limit feedback > REG-02: exactly 120 minutes is available with no reasons
+   × Regression #2: duration boundaries and over-limit feedback > REG-07: adjacent intervals stay available (ends at 13:00 where a booking starts)
+ FAIL  src/booking.test.ts > AC2: duration limit > AC2-T01: exactly 120 minutes is allowed
+ FAIL  src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-02: exactly 120 minutes is available with no reasons
+ FAIL  src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-07: adjacent intervals stay available (ends at 13:00 where a booking starts)
+
+MUTANT M3-plural-broken
+  change: over === 1 ? '1 minute' -> over === 0 ? '1 minute' (src/booking.ts)
+  result:      Tests  2 failed | 54 passed (56)
+   × AC2: duration limit > AC2-T02: 121 minutes is rejected
+   × Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+ FAIL  src/booking.test.ts > AC2: duration limit > AC2-T02: 121 minutes is rejected
+ FAIL  src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+
+MUTANT M4-next-step-removed
+  change: Choose an earlier end time so the booking is -> The booking must be (src/booking.ts)
+  result:      Tests  2 failed | 54 passed (56)
+   × AC2: duration limit > AC2-T02: 121 minutes is rejected
+   × Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+ FAIL  src/booking.test.ts > AC2: duration limit > AC2-T02: 121 minutes is rejected
+ FAIL  src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+
+MUTANT M5-excess-wrong
+  change: const over = duration - MAX_BOOKING_LENGTH; -> const over = duration; (src/booking.ts)
+  result:      Tests  3 failed | 53 passed (56)
+   × AC2: duration limit > AC2-T02: 121 minutes is rejected
+   × Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+   × Regression #2: duration boundaries and over-limit feedback > REG-04: the excess is pluralised for more than one minute over (135 minutes)
+ FAIL  src/booking.test.ts > AC2: duration limit > AC2-T02: 121 minutes is rejected
+ FAIL  src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+ FAIL  src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-04: the excess is pluralised for more than one minute over (135 minutes)
+

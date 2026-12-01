@@ -1,0 +1,15 @@
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Users/admin/Downloads/SE-Practice-13-Tomiris/repo
+
+ ✓ src/explainAvailability.test.ts (11 tests) 2ms
+ ✓ src/booking.test.ts (36 tests) 5ms
+
+ Test Files  2 passed (2)
+      Tests  47 passed (47)
+   Start at  16:00:10
+   Duration  398ms (transform 65ms, setup 0ms, collect 73ms, tests 8ms, environment 1ms, prepare 104ms)
+
