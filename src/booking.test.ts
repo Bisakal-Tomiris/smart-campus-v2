@@ -109,9 +109,10 @@ describe('AC2: duration limit', () => {
   it('AC2-T02: 121 minutes is rejected', () => {
     const r = ok({ start: 600, end: 721, bookings: [] });
     expect(r.decision).toBe('unavailable');
-    expect(r.reasons).toContain(
-      `Bookings cannot be longer than ${MAX_BOOKING_LENGTH} minutes. The selected interval is 121 minutes.`,
-    );
+    expect(r.reasons).toEqual([
+      'Booking is too long: 121 minutes requested, which is 1 minute longer than the 120-minute limit. ' +
+        'Choose an earlier end time so the booking is 120 minutes or less.',
+    ]);
   });
 
   it('AC2-T03: very long duration (600 min) is rejected with correct duration in message', () => {

@@ -5,6 +5,7 @@ import {
   MAX_EXPLANATION_INPUT_LENGTH,
   type ExplainAvailabilityInput,
 } from './lib/explainAvailability';
+import { formatTooLongMessage } from './booking';
 
 const availableInput: ExplainAvailabilityInput = {
   roomLabel: 'Room 101',
@@ -104,9 +105,7 @@ describe('deriveReasonCode', () => {
     expect(deriveReasonCode([])).toBe('unknown');
     expect(deriveReasonCode(['Overlaps an existing booking: 09:00–10:00.'])).toBe('overlap');
     expect(deriveReasonCode(['Room 104 is currently blocked and cannot be booked.'])).toBe('roomBlocked');
-    expect(
-      deriveReasonCode(['Bookings cannot be longer than 120 minutes. The selected interval is 121 minutes.']),
-    ).toBe('tooLong');
+    expect(deriveReasonCode([formatTooLongMessage(121)])).toBe('tooLong');
     expect(deriveReasonCode(['Start time must be strictly after the current time.'])).toBe('startNotAfterNow');
     expect(
       deriveReasonCode([
