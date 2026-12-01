@@ -1,0 +1,31 @@
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /Users/admin/Downloads/SE-Practice-13-Tomiris/repo
+
+ ✓ src/explainAvailability.test.ts (11 tests) 3ms
+ ❯ src/booking.test.ts (36 tests | 1 failed) 8ms
+   × AC2: duration limit > AC2-T02: 121 minutes is rejected 4ms
+     → expected [ Array(1) ] to include 'Bookings cannot be longer than 120 mi…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/booking.test.ts > AC2: duration limit > AC2-T02: 121 minutes is rejected
+AssertionError: expected [ Array(1) ] to include 'Bookings cannot be longer than 120 mi…'
+ ❯ src/booking.test.ts:112:23
+    110|     const r = ok({ start: 600, end: 721, bookings: [] });
+    111|     expect(r.decision).toBe('unavailable');
+    112|     expect(r.reasons).toContain(
+       |                       ^
+    113|       `Bookings cannot be longer than ${MAX_BOOKING_LENGTH} minutes. T…
+    114|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 46 passed (47)
+   Start at  16:00:45
+   Duration  328ms (transform 74ms, setup 0ms, collect 77ms, tests 11ms, environment 0ms, prepare 120ms)
+

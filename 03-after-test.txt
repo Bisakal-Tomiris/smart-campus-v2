@@ -1,0 +1,69 @@
+
+> vite-react-typescript-starter@0.0.0 test
+> vitest run --reporter=verbose
+
+
+ RUN  v2.1.9 /Users/admin/Downloads/SE-Practice-13-Tomiris/repo
+
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > explains an available slot in at most 2 sentences
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > explains an unavailable slot with the reason
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > includes a sanitized user question when present
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > rejects an empty user note with the fallback
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > rejects a whitespace-only user note with the fallback
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > rejects inputs longer than 200 characters with the fallback
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > treats an omitted question as valid (the UI default path)
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > accepts the exact call shape the UI sends: empty question normalized to undefined
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > returns the fallback on simulated API failure
+ ✓ src/explainAvailability.test.ts > explainAvailability adapter > never mutates the input
+ ✓ src/explainAvailability.test.ts > deriveReasonCode > maps known checker reasons to codes
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T01: valid free interval is available
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T02: start == now is rejected (not strictly after)
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T03: start < now is rejected
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T04: start == end is rejected
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T05: start > end is rejected
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T06: end beyond 1440 is rejected
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T07: negative start is rejected
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T08: past-time rejection short-circuits — no overlap or blocked reasons leaked
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T09: start at 0 with now at -1 is structurally valid if end > 0
+ ✓ src/booking.test.ts > AC1: interval validity and past-time rejection > AC1-T10: end exactly at 1440 is allowed
+ ✓ src/booking.test.ts > AC2: duration limit > AC2-T01: exactly 120 minutes is allowed
+ ✓ src/booking.test.ts > AC2: duration limit > AC2-T02: 121 minutes is rejected
+ ✓ src/booking.test.ts > AC2: duration limit > AC2-T03: very long duration (600 min) is rejected with correct duration in message
+ ✓ src/booking.test.ts > AC2: duration limit > AC2-T04: 1-minute booking is allowed
+ ✓ src/booking.test.ts > AC3: blocked room rejection > AC3-T01: blocked room is rejected even with otherwise valid interval
+ ✓ src/booking.test.ts > AC3: blocked room rejection > AC3-T02: blocked room with no bookings is still rejected
+ ✓ src/booking.test.ts > AC3: blocked room rejection > AC3-T03: unblocked room with valid interval is available
+ ✓ src/booking.test.ts > AC3: blocked room rejection > AC3-T04: checkAvailability rejects blocked room from sample data (Room 104)
+ ✓ src/booking.test.ts > AC4: overlap detection and touching endpoints > AC4-T01: overlapping interval is rejected
+ ✓ src/booking.test.ts > AC4: overlap detection and touching endpoints > AC4-T02: end touches existing start (back-to-back) is allowed
+ ✓ src/booking.test.ts > AC4: overlap detection and touching endpoints > AC4-T03: start touches existing end (back-to-back) is allowed
+ ✓ src/booking.test.ts > AC4: overlap detection and touching endpoints > AC4-T04: interval fully inside existing booking is rejected
+ ✓ src/booking.test.ts > AC4: overlap detection and touching endpoints > AC4-T05: interval overlapping two bookings reports both
+ ✓ src/booking.test.ts > AC4: overlap detection and touching endpoints > AC4-T06: interval fully containing an existing booking is rejected
+ ✓ src/booking.test.ts > AC5: data immutability > AC5a: does not mutate the bookings array (overlap case)
+ ✓ src/booking.test.ts > AC5: data immutability > AC5b: does not mutate booking objects inside the array
+ ✓ src/booking.test.ts > AC5: data immutability > AC5c: available result also leaves data untouched
+ ✓ src/booking.test.ts > AC5: data immutability > AC5d: blocked-room path does not mutate bookings
+ ✓ src/booking.test.ts > AC5: data immutability > AC5e: checkAvailability does not mutate SAMPLE_BOOKINGS
+ ✓ src/booking.test.ts > AC6: validation edge cases and output clarity > AC6a: multiple violations after AC1 pass are all reported
+ ✓ src/booking.test.ts > AC6: validation edge cases and output clarity > AC6b: empty bookings list with valid interval is available
+ ✓ src/booking.test.ts > AC6: validation edge cases and output clarity > AC6c: available result has empty reasons array
+ ✓ src/booking.test.ts > AC6: validation edge cases and output clarity > AC6d: unavailable result always has at least one reason
+ ✓ src/booking.test.ts > AC6: validation edge cases and output clarity > AC6e: structural-invalid reason mentions the day bounds 00:00–24:00
+ ✓ src/booking.test.ts > AC6: validation edge cases and output clarity > AC6f: duration message includes both the limit and the actual duration
+ ✓ src/booking.test.ts > AC6: validation edge cases and output clarity > AC6g: checkAvailability overlap message includes room-specific time labels and booker
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-01: 0 minutes (start == end) is rejected as an invalid interval, not as too long
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-02: exactly 120 minutes is available with no reasons
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-04: the excess is pluralised for more than one minute over (135 minutes)
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-05: canBook and checkAvailability give the same 121-minute message
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-06: a 121-minute request that also overlaps reports both reasons, duration first
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-07: adjacent intervals stay available (ends at 13:00 where a booking starts)
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-08: blocked Room 104 stays unavailable for a valid 60-minute request
+ ✓ src/booking.test.ts > Regression #2: duration boundaries and over-limit feedback > REG-09: a 121-minute check leaves the booking fixtures unchanged
+
+ Test Files  2 passed (2)
+      Tests  56 passed (56)
+   Start at  16:01:09
+   Duration  344ms (transform 84ms, setup 0ms, collect 107ms, tests 8ms, environment 0ms, prepare 112ms)
+
