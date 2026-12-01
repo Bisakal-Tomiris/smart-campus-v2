@@ -103,6 +103,23 @@ export function evaluateInterval(
 }
 
 /**
+ * Feedback for a booking that exceeds the maximum length (AC2, AC6).
+ *
+ * States the requested duration, how far it is over the limit and what the
+ * user can do about it. Shared by `canBook` and the UI adapter so the wording
+ * lives in one place. Wording only: it never affects the decision.
+ */
+export function formatTooLongMessage(duration: number): string {
+  const over = duration - MAX_BOOKING_LENGTH;
+  const overLabel = over === 1 ? '1 minute' : `${over} minutes`;
+  return (
+    `Booking is too long: ${duration} minutes requested, which is ${overLabel} longer than ` +
+    `the ${MAX_BOOKING_LENGTH}-minute limit. Choose an earlier end time so the booking is ` +
+    `${MAX_BOOKING_LENGTH} minutes or less.`
+  );
+}
+
+/**
  * Evaluate a candidate interval against all acceptance criteria.
  * Uses the default message wording for unit tests.
  */
@@ -113,8 +130,7 @@ export function canBook(params: CanBookParams): CanBookResult {
     invalidInterval: () =>
       'The start time must be earlier than the end time, and both must be within the same day (00:00–24:00).',
     startNotAfterNow: () => 'Start time must be strictly after the current time.',
-    tooLong: (duration: number) =>
-      `Bookings cannot be longer than ${MAX_BOOKING_LENGTH} minutes. The selected interval is ${duration} minutes.`,
+    tooLong: formatTooLongMessage,
     roomBlocked: () => 'The selected room is blocked and cannot be booked.',
     overlap: (b: CanBookBooking) => `Overlaps an existing booking: ${b.start}–${b.end}.`,
   });

@@ -1,7 +1,6 @@
 import type { Room, Booking, CandidateInterval, AvailabilityResult } from './types';
-import { MAX_BOOKING_LENGTH } from './types';
 import { minutesToLabel } from './time';
-import { evaluateInterval } from '@/booking';
+import { evaluateInterval, formatTooLongMessage } from '@/booking';
 
 /**
  * Evaluate a candidate interval against all acceptance criteria.
@@ -35,8 +34,7 @@ export function checkAvailability(
       invalidInterval: () =>
         'The start time must be earlier than the end time, and both must be within the same day (00:00–24:00).',
       startNotAfterNow: () => 'Start time must be strictly after the current time.',
-      tooLong: (duration: number) =>
-        `Bookings cannot be longer than ${MAX_BOOKING_LENGTH} minutes. The selected interval is ${duration} minutes.`,
+      tooLong: formatTooLongMessage,
       roomBlocked: () =>
         room ? `${room.name} is currently blocked and cannot be booked.` : '',
       overlap: (b: { start: number; end: number }) => {

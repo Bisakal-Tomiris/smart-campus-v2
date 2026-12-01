@@ -109,9 +109,10 @@ describe('AC2: duration limit', () => {
   it('AC2-T02: 121 minutes is rejected', () => {
     const r = ok({ start: 600, end: 721, bookings: [] });
     expect(r.decision).toBe('unavailable');
-    expect(r.reasons).toContain(
-      `Bookings cannot be longer than ${MAX_BOOKING_LENGTH} minutes. The selected interval is 121 minutes.`,
-    );
+    expect(r.reasons).toEqual([
+      'Booking is too long: 121 minutes requested, which is 1 minute longer than the 120-minute limit. ' +
+        'Choose an earlier end time so the booking is 120 minutes or less.',
+    ]);
   });
 
   it('AC2-T03: very long duration (600 min) is rejected with correct duration in message', () => {
@@ -313,5 +314,79 @@ describe('AC6: validation edge cases and output clarity', () => {
     expect(overlap).toBeDefined();
     expect(overlap!).toContain('09:00');
     expect(overlap!).toContain('10:00');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Regression: duration boundaries 0 / 120 / 121 minutes (Issue #2)
+// ---------------------------------------------------------------------------
+
+describe('Regression #2: duration boundaries and over-limit feedback', () => {
+  const room101 = SAMPLE_ROOMS.find((r) => r.id === 'r1')!;
+  const NOW = 480; // 08:00
+  // Room 101 fixtures: 09:00–10:00 and 13:00–14:30, so 10:00–13:00 is free.
+
+  it('REG-01: 0 minutes (start == end) is rejected as an invalid interval, not as too long', () => {
+    const r = checkAvailability(room101, SAMPLE_BOOKINGS, { start: 600, end: 600 }, NOW);
+    expect(r.decision).toBe('unavailable');
+    expect(r.reasons).toHaveLength(1);
+    expect(r.reasons[0]).toContain('earlier than the end time');
+    expect(r.reasons[0]).not.toContain('too long');
+  });
+
+  it('REG-02: exactly 120 minutes is available with no reasons', () => {
+    const r = checkAvailability(room101, SAMPLE_BOOKINGS, { start: 600, end: 720 }, NOW);
+    expect(r).toEqual({ decision: 'available', reasons: [] });
+  });
+
+  it('REG-03: 121 minutes is unavailable with one reason that states request, excess, limit and fix', () => {
+    const r = checkAvailability(room101, SAMPLE_BOOKINGS, { start: 600, end: 721 }, NOW);
+    expect(r.decision).toBe('unavailable');
+    expect(r.reasons).toEqual([
+      'Booking is too long: 121 minutes requested, which is 1 minute longer than the 120-minute limit. ' +
+        'Choose an earlier end time so the booking is 120 minutes or less.',
+    ]);
+  });
+
+  it('REG-04: the excess is pluralised for more than one minute over (135 minutes)', () => {
+    const r = checkAvailability(room101, SAMPLE_BOOKINGS, { start: 600, end: 735 }, NOW);
+    expect(r.reasons).toHaveLength(1);
+    expect(r.reasons[0]).toContain('135 minutes requested');
+    expect(r.reasons[0]).toContain('15 minutes longer than');
+    expect(r.reasons[0]).not.toContain('1 minutes');
+  });
+
+  it('REG-05: canBook and checkAvailability give the same 121-minute message', () => {
+    const core = canBook({ start: 600, end: 721, now: NOW, blocked: false, bookings: [] });
+    const ui = checkAvailability(room101, SAMPLE_BOOKINGS, { start: 600, end: 721 }, NOW);
+    expect(ui.reasons).toEqual(core.reasons);
+  });
+
+  it('REG-06: a 121-minute request that also overlaps reports both reasons, duration first', () => {
+    // 11:30–13:31 overlaps 13:00–14:30
+    const r = checkAvailability(room101, SAMPLE_BOOKINGS, { start: 690, end: 811 }, NOW);
+    expect(r.decision).toBe('unavailable');
+    expect(r.reasons).toHaveLength(2);
+    expect(r.reasons[0]).toContain('Booking is too long: 121 minutes requested');
+    expect(r.reasons[1]).toContain('Overlaps an existing booking: 13:00–14:30');
+  });
+
+  it('REG-07: adjacent intervals stay available (ends at 13:00 where a booking starts)', () => {
+    const r = checkAvailability(room101, SAMPLE_BOOKINGS, { start: 660, end: 780 }, NOW);
+    expect(r).toEqual({ decision: 'available', reasons: [] });
+  });
+
+  it('REG-08: blocked Room 104 stays unavailable for a valid 60-minute request', () => {
+    const room104 = SAMPLE_ROOMS.find((r) => r.id === 'r4')!;
+    const r = checkAvailability(room104, SAMPLE_BOOKINGS, { start: 600, end: 660 }, NOW);
+    expect(r.decision).toBe('unavailable');
+    expect(r.reasons).toEqual(['Room 104 is currently blocked and cannot be booked.']);
+  });
+
+  it('REG-09: a 121-minute check leaves the booking fixtures unchanged', () => {
+    const before = JSON.stringify(SAMPLE_BOOKINGS);
+    checkAvailability(room101, SAMPLE_BOOKINGS, { start: 600, end: 721 }, NOW);
+    expect(JSON.stringify(SAMPLE_BOOKINGS)).toBe(before);
+    expect(SAMPLE_BOOKINGS).toHaveLength(6);
   });
 });
